@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EPSI — Innov'Minds Évaluation</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --epsi-purple: #2B2070;
+      --epsi-purple-light: #3d2fa0;
+      --epsi-orange: #F47B20;
+      --epsi-red: #E83050;
+      --epsi-yellow: #F5C830;
+      --epsi-green: #5DB040;
+      --epsi-cyan: #00B4CC;
+      --epsi-violet: #9B5FC0;
+      --gray-bg: #F4F5F9;
+      --gray-border: #E2E4EF;
+      --text-dark: #1A1A2E;
+      --text-mid: #4A4A6A;
+      --text-light: #9090B0;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Nunito', 'Segoe UI', sans-serif;
+      min-height: 100vh;
+      background: var(--gray-bg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 0 0 40px;
+    }
+
+    .topbar {
+      width: 100%;
+      background: var(--epsi-purple);
+      padding: 14px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 4px 20px rgba(43,32,112,0.3);
+    }
+
+    .epsi-logo { display: flex; align-items: center; gap: 12px; }
+    .epsi-logo-text { font-size: 2rem; font-weight: 900; color: white; letter-spacing: -1px; }
+    .topbar-title { color: rgba(255,255,255,0.7); font-size: 0.85rem; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; }
+
+    .color-bar {
+      width: 100%;
+      height: 4px;
+      background: linear-gradient(90deg, var(--epsi-red) 0%, var(--epsi-orange) 20%, var(--epsi-yellow) 40%, var(--epsi-green) 60%, var(--epsi-cyan) 80%, var(--epsi-violet) 100%);
+    }
+
+    .page-hero { width: 100%; max-width: 700px; padding: 36px 16px 24px; text-align: center; }
+    .page-hero h1 { font-size: 1.75rem; font-weight: 900; color: var(--epsi-purple); }
+    .page-hero p { margin-top: 6px; color: var(--text-mid); font-size: 0.92rem; }
+
+    .card {
+      background: white;
+      border-radius: 18px;
+      box-shadow: 0 4px 30px rgba(43,32,112,0.10);
+      width: 100%;
+      max-width: 700px;
+      margin: 0 16px;
+      overflow: hidden;
+      border: 1px solid var(--gray-border);
+    }
+
+    .card-section { padding: 28px 32px; border-bottom: 1px solid var(--gray-border); }
+    .card-section:last-child { border-bottom: none; }
+
+    .section-label { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; }
+    .section-label-bar { width: 4px; height: 22px; border-radius: 4px; background: var(--epsi-orange); }
+    .section-label h2 { font-size: 1rem; font-weight: 800; color: var(--epsi-purple); }
+    .section-label .badge {
+      background: var(--epsi-purple); color: white;
+      font-size: 0.7rem; font-weight: 700;
+      padding: 2px 9px; border-radius: 20px; letter-spacing: 0.5px;
+    }
+
+    .field-group { margin-bottom: 18px; }
+    .field-group:last-child { margin-bottom: 0; }
+    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+    label {
+      display: block; font-size: 0.78rem; font-weight: 700;
+      color: var(--text-mid); text-transform: uppercase;
+      letter-spacing: 0.7px; margin-bottom: 6px;
+    }
+
+    input[type="text"], select, textarea {
+      width: 100%; padding: 11px 14px;
+      border: 1.5px solid var(--gray-border);
+      border-radius: 10px; font-size: 0.93rem;
+      font-family: 'Nunito', sans-serif;
+      color: var(--text-dark); background: #FAFBFF;
+      outline: none; transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input[type="text"]:focus, select:focus, textarea:focus {
+      border-color: var(--epsi-purple);
+      box-shadow: 0 0 0 3px rgba(43,32,112,0.10);
+      background: white;
+    }
+
+    select:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    input.error { border-color: var(--epsi-red) !important; }
+    .error-msg { color: var(--epsi-red); font-size: 0.78rem; margin-top: 4px; display: none; }
+    .error-msg.show { display: block; }
+
+    textarea { resize: vertical; min-height: 84px; }
+
+    /* cascade pill info */
+    .cascade-info {
+      background: rgba(43,32,112,0.06);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.82rem;
+      color: var(--text-mid);
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* projet selectionné badge */
+    .selected-project-tag {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      background: rgba(43,32,112,0.08);
+      border: 1.5px solid rgba(43,32,112,0.2);
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin-top: 14px;
+    }
+    .selected-project-tag.show { display: flex; }
+    .selected-project-tag .proj-name { font-weight: 800; color: var(--epsi-purple); font-size: 0.95rem; }
+    .selected-project-tag .proj-theme { font-size: 0.78rem; color: var(--text-mid); }
+
+    /* ── CRITERES ── */
+    .criteria-list { display: flex; flex-direction: column; gap: 12px; }
+
+    .criteria-row {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 20px; padding: 14px 18px; border-radius: 12px;
+      background: var(--gray-bg); border: 1.5px solid var(--gray-border);
+      transition: border-color 0.2s;
+    }
+    .criteria-row:hover { border-color: var(--epsi-purple); }
+
+    .criteria-left { display: flex; align-items: center; gap: 12px; min-width: 160px; }
+    .criteria-icon { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; flex-shrink: 0; }
+    .criteria-name { font-size: 0.92rem; font-weight: 700; color: var(--text-dark); }
+
+    .criteria-right { display: flex; align-items: center; gap: 14px; flex: 1; justify-content: flex-end; }
+    .slider-container { flex: 1; max-width: 260px; }
+
+    input[type="range"] {
+      -webkit-appearance: none; appearance: none; width: 100%; height: 6px;
+      border-radius: 4px; background: var(--gray-border);
+      outline: none; cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none; width: 20px; height: 20px;
+      border-radius: 50%; background: var(--epsi-purple);
+      border: 3px solid white; box-shadow: 0 2px 8px rgba(43,32,112,0.35);
+    }
+
+    .score-badge {
+      min-width: 48px; height: 36px; border-radius: 8px;
+      background: var(--epsi-purple); color: white;
+      font-size: 0.92rem; font-weight: 800;
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    .total-card {
+      background: var(--epsi-purple); border-radius: 14px;
+      padding: 20px 24px; display: flex; align-items: center;
+      justify-content: space-between; margin-top: 16px;
+    }
+    .total-card-left { color: rgba(255,255,255,0.8); font-size: 0.88rem; font-weight: 700; }
+    .total-card-left strong { display: block; color: white; font-size: 1.05rem; margin-bottom: 2px; }
+    .total-card-score { font-size: 2.4rem; font-weight: 900; color: white; line-height: 1; }
+    .total-card-score span { font-size: 1rem; color: rgba(255,255,255,0.6); font-weight: 600; }
+    .score-dots { display: flex; gap: 5px; margin-top: 8px; }
+    .score-dot { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,0.25); transition: background 0.2s; }
+    .score-dot.active { background: var(--epsi-orange); }
+
+    .btn-submit {
+      width: 100%; padding: 16px;
+      background: var(--epsi-orange); color: white; border: none;
+      border-radius: 12px; font-size: 1rem; font-family: 'Nunito', sans-serif;
+      font-weight: 800; cursor: pointer; letter-spacing: 0.3px;
+      transition: background 0.2s, transform 0.1s, box-shadow 0.2s;
+      box-shadow: 0 6px 20px rgba(244,123,32,0.35);
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .btn-submit:hover { background: #e0690f; }
+    .btn-submit:active { transform: scale(0.99); }
+    .btn-submit:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    /* ── SUCCESS ── */
+    .success-overlay {
+      display: none; position: fixed; inset: 0;
+      background: rgba(20,16,60,0.65); z-index: 200;
+      align-items: center; justify-content: center;
+      backdrop-filter: blur(3px);
+    }
+    .success-overlay.show { display: flex; }
+
+    .success-box {
+      background: white; border-radius: 22px;
+      max-width: 400px; width: 92%;
+      box-shadow: 0 24px 80px rgba(0,0,0,0.3); overflow: hidden;
+    }
+
+    .success-header { background: var(--epsi-purple); padding: 28px 28px 20px; text-align: center; }
+    .success-header .check-circle {
+      width: 60px; height: 60px; background: var(--epsi-orange);
+      border-radius: 50%; display: flex; align-items: center;
+      justify-content: center; margin: 0 auto 14px; font-size: 1.8rem;
+    }
+    .success-header h2 { color: white; font-size: 1.25rem; font-weight: 800; }
+    .success-header p { color: rgba(255,255,255,0.7); font-size: 0.85rem; margin-top: 4px; }
+    .success-body { padding: 24px 28px; }
+
+    .success-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 8px 0; border-bottom: 1px solid var(--gray-border); font-size: 0.88rem;
+    }
+    .success-row:last-child { border-bottom: none; }
+    .success-row span:first-child { color: var(--text-mid); font-weight: 600; }
+    .success-row span:last-child { color: var(--text-dark); font-weight: 700; }
+
+    .success-avg-row {
+      background: rgba(43,32,112,0.05); border-radius: 10px;
+      padding: 12px 16px; display: flex; justify-content: space-between;
+      align-items: center; margin-top: 12px;
+    }
+    .success-avg-row .label { font-weight: 700; color: var(--epsi-purple); }
+    .success-avg-row .value { font-size: 1.4rem; font-weight: 900; color: var(--epsi-purple); }
+
+    .btn-new {
+      width: 100%; background: var(--epsi-orange); color: white;
+      border: none; padding: 14px; border-radius: 12px;
+      font-size: 0.95rem; font-family: 'Nunito', sans-serif;
+      font-weight: 800; cursor: pointer; margin-top: 20px;
+    }
+    .btn-new:hover { background: #e0690f; }
+
+    .footer { margin-top: 28px; color: var(--text-light); font-size: 0.78rem; text-align: center; }
+
+    @media (max-width: 600px) {
+      .topbar { padding: 12px 18px; }
+      .topbar-title { font-size: 0.75rem; }
+      .epsi-logo-text { font-size: 1.6rem; }
+      .page-hero { padding: 22px 16px 14px; }
+      .page-hero h1 { font-size: 1.35rem; }
+      .card-section { padding: 20px 16px; }
+      .field-row { grid-template-columns: 1fr; }
+      .criteria-row { flex-direction: column; align-items: flex-start; gap: 10px; padding: 12px 14px; }
+      .criteria-left { min-width: unset; width: 100%; }
+      .criteria-right { width: 100%; justify-content: space-between; }
+      .slider-container { flex: 1; max-width: unset; }
+      .total-card { flex-direction: column; gap: 12px; text-align: center; }
+      .score-dots { justify-content: center; }
+      .total-card-score { font-size: 2rem; }
+      .success-box { margin: 16px; }
+      .success-header { padding: 22px 20px 16px; }
+      .success-body { padding: 18px 20px; }
+    }
+    @media (max-width: 380px) {
+      .epsi-logo-text { font-size: 1.3rem; }
+      .topbar-title { display: none; }
+      .score-badge { min-width: 40px; height: 32px; font-size: 0.85rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="epsi-logo">
+    <svg width="44" height="44" viewBox="0 0 44 44" fill="none">
+      <rect width="44" height="44" rx="8" fill="#2B2070"/>
+      <rect x="14" y="8"  width="8" height="8" rx="1" fill="#F47B20"/>
+      <rect x="8"  y="16" width="8" height="8" rx="1" fill="#F47B20"/>
+      <rect x="14" y="16" width="8" height="8" rx="1" fill="#F47B20"/>
+      <rect x="22" y="8"  width="8" height="8" rx="1" fill="#E83050"/>
+      <rect x="28" y="8"  width="8" height="8" rx="1" fill="#E83050"/>
+      <rect x="28" y="16" width="8" height="8" rx="1" fill="#E83050"/>
+      <rect x="20" y="24" width="8" height="8" rx="1" fill="#F5C830"/>
+      <rect x="28" y="24" width="8" height="8" rx="1" fill="#F5C830"/>
+      <rect x="8"  y="24" width="8" height="8" rx="1" fill="#5DB040"/>
+      <rect x="8"  y="32" width="8" height="8" rx="1" fill="#5DB040"/>
+      <rect x="20" y="32" width="8" height="8" rx="1" fill="#00B4CC"/>
+      <rect x="28" y="32" width="8" height="8" rx="1" fill="#00B4CC"/>
+      <rect x="14" y="32" width="8" height="8" rx="1" fill="#9B5FC0"/>
+    </svg>
+    <span class="epsi-logo-text">epsi</span>
+  </div>
+  <div class="topbar-title">Innov'Minds</div>
+</div>
+
+<div class="color-bar"></div>
+
+<div class="page-hero">
+  <h1>Grille d'Évaluation</h1>
+  <p>Évaluez les projets étudiants sur les 5 critères ci-dessous</p>
+</div>
+
+<div class="card">
+  <form id="evalForm" novalidate>
+
+    <!-- Section 1 : Juré -->
+    <div class="card-section">
+      <div class="section-label">
+        <div class="section-label-bar"></div>
+        <h2>Informations Juré</h2>
+        <span class="badge">Obligatoire</span>
+      </div>
+      <div class="field-group">
+        <label for="juryName">Votre nom complet</label>
+        <input type="text" id="juryName" placeholder="Votre nom et prénom" required />
+        <div class="error-msg" id="errJury">Veuillez saisir votre nom.</div>
+      </div>
+    </div>
+
+    <!-- Section 2 : Projet (cascade) -->
+    <div class="card-section">
+      <div class="section-label">
+        <div class="section-label-bar" style="background:var(--epsi-cyan)"></div>
+        <h2>Projet évalué</h2>
+        <span class="badge">Obligatoire</span>
+      </div>
+
+      <div class="cascade-info">
+        📅 Sélectionnez la date et le créneau pour voir les projets
+      </div>
+
+      <!-- Ligne 1 : Date + Créneau -->
+      <div class="field-row" style="margin-bottom:14px">
+        <div class="field-group" style="margin-bottom:0">
+          <label for="selDate">Journée</label>
+          <select id="selDate" onchange="onDateChange()">
+            <option value="">— Date —</option>
+          </select>
+        </div>
+        <div class="field-group" style="margin-bottom:0">
+          <label for="selCreneau">Créneau</label>
+          <select id="selCreneau" disabled onchange="onCreneauChange()">
+            <option value="">— Créneau —</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Ligne 2 : Projet seul -->
+      <div class="field-group" style="margin-bottom:0">
+        <label for="selProject">Projet</label>
+        <select id="selProject" disabled onchange="onProjectChange()">
+          <option value="">— Projet —</option>
+        </select>
+        <div class="error-msg" id="errProject">Veuillez sélectionner un projet.</div>
+      </div>
+
+      <!-- Tag projet sélectionné -->
+      <div class="selected-project-tag" id="projectTag">
+        <span style="font-size:1.3rem">📌</span>
+        <div>
+          <div class="proj-name" id="tagName"></div>
+          <div class="proj-theme" id="tagTheme"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 3 : Critères -->
+    <div class="card-section">
+      <div class="section-label">
+        <div class="section-label-bar" style="background:var(--epsi-green)"></div>
+        <h2>Critères d'évaluation</h2>
+        <span class="badge">Note /5</span>
+      </div>
+
+      <div class="criteria-list">
+        <div class="criteria-row">
+          <div class="criteria-left">
+            <div class="criteria-icon" style="background:rgba(244,123,32,0.12)">💡</div>
+            <span class="criteria-name">Créativité / Originalité</span>
+          </div>
+          <div class="criteria-right">
+            <div class="slider-container">
+              <input type="range" min="0" max="5" step="0.5" value="0" id="c1" oninput="updateScore('c1','s1')" />
+            </div>
+            <div class="score-badge" id="s1">0</div>
+          </div>
+        </div>
+
+        <div class="criteria-row">
+          <div class="criteria-left">
+            <div class="criteria-icon" style="background:rgba(43,32,112,0.10)">⚙️</div>
+            <span class="criteria-name">Technicité</span>
+          </div>
+          <div class="criteria-right">
+            <div class="slider-container">
+              <input type="range" min="0" max="5" step="0.5" value="0" id="c2" oninput="updateScore('c2','s2')" />
+            </div>
+            <div class="score-badge" id="s2">0</div>
+          </div>
+        </div>
+
+        <div class="criteria-row">
+          <div class="criteria-left">
+            <div class="criteria-icon" style="background:rgba(0,180,204,0.12)">🎨</div>
+            <span class="criteria-name">Design</span>
+          </div>
+          <div class="criteria-right">
+            <div class="slider-container">
+              <input type="range" min="0" max="5" step="0.5" value="0" id="c3" oninput="updateScore('c3','s3')" />
+            </div>
+            <div class="score-badge" id="s3">0</div>
+          </div>
+        </div>
+
+        <div class="criteria-row">
+          <div class="criteria-left">
+            <div class="criteria-icon" style="background:rgba(93,176,64,0.12)">🎤</div>
+            <span class="criteria-name">Présentation orale</span>
+          </div>
+          <div class="criteria-right">
+            <div class="slider-container">
+              <input type="range" min="0" max="5" step="0.5" value="0" id="c4" oninput="updateScore('c4','s4')" />
+            </div>
+            <div class="score-badge" id="s4">0</div>
+          </div>
+        </div>
+
+        <div class="criteria-row">
+          <div class="criteria-left">
+            <div class="criteria-icon" style="background:rgba(232,48,80,0.10)">✅</div>
+            <span class="criteria-name">Aboutissement à la solution</span>
+          </div>
+          <div class="criteria-right">
+            <div class="slider-container">
+              <input type="range" min="0" max="5" step="0.5" value="0" id="c5" oninput="updateScore('c5','s5')" />
+            </div>
+            <div class="score-badge" id="s5">0</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="total-card">
+        <div class="total-card-left">
+          <strong>Moyenne générale</strong>
+          sur 5 critères
+          <div class="score-dots" id="scoreDots">
+            <div class="score-dot"></div><div class="score-dot"></div>
+            <div class="score-dot"></div><div class="score-dot"></div>
+            <div class="score-dot"></div>
+          </div>
+        </div>
+        <div class="total-card-score" id="totalAvg">0.00 <span>/ 5</span></div>
+      </div>
+    </div>
+
+    <!-- Section 4 : Commentaires + Submit -->
+    <div class="card-section">
+      <div class="section-label">
+        <div class="section-label-bar" style="background:var(--epsi-violet)"></div>
+        <h2>Commentaires</h2>
+        <span class="badge" style="background:var(--text-light)">Optionnel</span>
+      </div>
+      <div class="field-group">
+        <label for="comments">Vos remarques</label>
+        <textarea id="comments" placeholder="Points forts, axes d'amélioration, observations…"></textarea>
+      </div>
+      <button type="submit" class="btn-submit">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        Soumettre l'évaluation
+      </button>
+    </div>
+
+  </form>
+</div>
+
+<div class="footer">EPSI — Innov'Minds 2025-2026</div>
+
+<!-- SUCCESS OVERLAY -->
+<div class="success-overlay" id="successOverlay">
+  <div class="success-box">
+    <div class="success-header">
+      <div class="check-circle">✓</div>
+      <h2>Évaluation enregistrée !</h2>
+      <p>Merci pour votre participation</p>
+    </div>
+    <div class="success-body">
+      <div id="successSummary"></div>
+      <button class="btn-new" onclick="resetForm()">Évaluer un autre projet →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─────────────────────────────────────────────
+//  BASE DE DONNÉES : Programme Innov'Minds
+// ─────────────────────────────────────────────
+// Structure : chaque créneau = liste plate [{nom, theme}]
+const PROGRAMME = {
+  "16/06/2026": {
+    "10h – 12h": [
+      {nom:"Phish Lab",                   theme:"Cybersécurité"},
+      {nom:"Honey Pot",                   theme:"Cybersécurité"},
+      {nom:"Smart Campus",                theme:"Education"},
+      {nom:"Campus Hub IA",               theme:"Education"},
+      {nom:"AI Career Advisor",           theme:"Education"},
+      {nom:"Edu Mate",                    theme:"Education"},
+      {nom:"Study Mate",                  theme:"Education"},
+      {nom:"Eugène",                      theme:"Education"}
+    ],
+    "14h – 16h": [
+      {nom:"Eco Trajet",                  theme:"Ecologie"},
+      {nom:"Green Scan",                  theme:"Ecologie"},
+      {nom:"Food Save",                   theme:"Ecologie"},
+      {nom:"Colo Cloud AI",               theme:"Cloud & infra"},
+      {nom:"Talking Dashboard",           theme:"Cloud & infra"},
+      {nom:"Gestion de location",         theme:"Services généraux"},
+      {nom:"Lite Cord",                   theme:"Services généraux"},
+      {nom:"FocusEd",                     theme:"Services généraux"}
+    ],
+    "16h – 18h": [
+      {nom:"Clara",                       theme:"IA & ML"},
+      {nom:"Odeyssa",                     theme:"IA & ML"},
+      {nom:"InfraBot",                    theme:"IA & ML"},
+      {nom:"Descripto",                   theme:"IA & ML"},
+      {nom:"Synerglance",                 theme:"IA & ML"},
+      {nom:"WordRobe",                    theme:"IA & ML"},
+      {nom:"co-Elles",                    theme:"Transport"},
+      {nom:"Flashfind",                   theme:"E-commerce"}
+    ]
+  },
+  "17/06/2026": {
+    "10h – 12h": [
+      {nom:"TontiCampus",                 theme:"Services généraux"},
+      {nom:"Orientr AI",                  theme:"Services généraux"},
+      {nom:"SecurEcole",                  theme:"Services généraux"},
+      {nom:"ReactSchedule",               theme:"Education"},
+      {nom:"Agent Guild",                 theme:"Dev & IA"},
+      {nom:"Cyber Learn",                 theme:"Cybersécurité"},
+      {nom:"Go & DEV",                    theme:"Loisirs"}
+    ],
+    "14h – 16h": [
+      {nom:"Biblio Tech",                 theme:"Services généraux"},
+      {nom:"Auto Rent IA",                theme:"Services généraux"},
+      {nom:"Fabla Home",                  theme:"Services généraux"},
+      {nom:"SmartBin",                    theme:"Ecologie"},
+      {nom:"OmniTrix",                    theme:"Santé & sécurité"},
+      {nom:"Localis",                     theme:"Cloud & infra"}
+    ],
+    "16h – 18h": [
+      {nom:"Scam Alert",                  theme:"Services généraux"}
+    ]
+  },
+  "18/06/2026": {
+    "10h – 12h": [
+      {nom:"SentinelUSB",                 theme:"Cybersécurité"},
+      {nom:"Secure Pass",                 theme:"Cybersécurité"},
+      {nom:"CarbonIX",                    theme:"Ecologie"},
+      {nom:"Smart Watering",              theme:"Ecologie"},
+      {nom:"Agri Sense",                  theme:"Ecologie"},
+      {nom:"Job Wiser",                   theme:"Education"},
+      {nom:"BodyTrack",                   theme:"E-santé"}
+    ],
+    "14h – 16h": [
+      {nom:"Easy Ordo",                   theme:"E-santé"},
+      {nom:"Smart Medi",                  theme:"E-santé"},
+      {nom:"Hello Baby",                  theme:"E-santé"},
+      {nom:"Nutri 4 Baby",                theme:"E-santé"},
+      {nom:"Taskly",                      theme:"Gestion de projet"},
+      {nom:"Ça-Joù",                      theme:"Loisirs"}
+    ],
+    "16h – 18h": [
+      {nom:"Together Everywhere / Safe Kids", theme:"Services généraux"},
+      {nom:"BRIPSI",                      theme:"Services généraux"},
+      {nom:"Flow Track",                  theme:"Transport"},
+      {nom:"Celeste",                     theme:"Handicap"},
+      {nom:"Hand Speak",                  theme:"Handicap"},
+      {nom:"Saúde",                       theme:"Handicap"}
+    ]
+  }
+};
+
+// ─────────────────────────────────────────────
+//  INIT : remplir le select Date
+// ─────────────────────────────────────────────
+const selDate    = document.getElementById('selDate');
+const selCreneau = document.getElementById('selCreneau');
+const selProject = document.getElementById('selProject');
+
+Object.keys(PROGRAMME).forEach(date => {
+  const opt = document.createElement('option');
+  opt.value = date; opt.textContent = date;
+  selDate.appendChild(opt);
+});
+
+function resetSelect(el, placeholder) {
+  el.innerHTML = `<option value="">${placeholder}</option>`;
+  el.disabled = true;
+}
+
+function onDateChange() {
+  const date = selDate.value;
+  resetSelect(selCreneau, '— Créneau —');
+  resetSelect(selProject, '— Projet —');
+  hideProjectTag();
+  if (!date) return;
+
+  Object.keys(PROGRAMME[date]).forEach(cr => {
+    const opt = document.createElement('option');
+    opt.value = cr; opt.textContent = cr;
+    selCreneau.appendChild(opt);
+  });
+  selCreneau.disabled = false;
+}
+
+function onCreneauChange() {
+  const date = selDate.value;
+  const cr   = selCreneau.value;
+  resetSelect(selProject, '— Projet —');
+  hideProjectTag();
+  if (!cr) return;
+
+  PROGRAMME[date][cr].forEach(p => {
+    const opt = document.createElement('option');
+    opt.value = p.nom;
+    opt.dataset.theme = p.theme;
+    opt.textContent = p.nom;
+    selProject.appendChild(opt);
+  });
+  selProject.disabled = false;
+}
+
+function onProjectChange() {
+  const selected = selProject.options[selProject.selectedIndex];
+  if (!selected || !selected.value) { hideProjectTag(); return; }
+
+  document.getElementById('tagName').textContent  = selected.value;
+  document.getElementById('tagTheme').textContent = `${selected.dataset.theme} · ${selCreneau.value} · ${selDate.value}`;
+  document.getElementById('projectTag').classList.add('show');
+  document.getElementById('errProject').classList.remove('show');
+  selProject.classList.remove('error');
+}
+
+function hideProjectTag() {
+  document.getElementById('projectTag').classList.remove('show');
+}
+
+// ─────────────────────────────────────────────
+//  CRITERES
+// ─────────────────────────────────────────────
+const criteria      = ['c1','c2','c3','c4','c5'];
+const criteriaNames = ['Créativité','Technicité','Design','Présentation','Aboutissement'];
+
+function updateScore(sliderId, displayId) {
+  document.getElementById(displayId).textContent = parseFloat(document.getElementById(sliderId).value).toFixed(1);
+  recalcTotal();
+}
+
+function recalcTotal() {
+  let sum = 0;
+  criteria.forEach(id => { sum += parseFloat(document.getElementById(id).value); });
+  const avg = sum / criteria.length;
+  document.getElementById('totalAvg').innerHTML = avg.toFixed(2) + ' <span>/ 5</span>';
+  document.querySelectorAll('.score-dot').forEach((dot, i) => {
+    dot.classList.toggle('active', avg >= (i + 1));
+  });
+}
+
+// ─────────────────────────────────────────────
+//  SOUMISSION
+// ─────────────────────────────────────────────
+const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzN5rfUFNixzFnplDdpzyA8I3k9okc0Vh9eiF0mSnNu0nnOgIKdeJfyVwPd4PIXGa7q/exec';
+
+document.getElementById('evalForm').addEventListener('submit', async function(e) {
+  e.preventDefault();
+  let valid = true;
+
+  const juryName    = document.getElementById('juryName').value.trim();
+  const projectName = selProject.value;
+  const thematic    = selProject.options[selProject.selectedIndex]?.dataset.theme || '';
+
+  const jInput = document.getElementById('juryName');
+  const errJ   = document.getElementById('errJury');
+  const errP   = document.getElementById('errProject');
+
+  jInput.classList.remove('error'); errJ.classList.remove('show');
+  selProject.classList.remove('error'); errP.classList.remove('show');
+
+  if (!juryName)    { jInput.classList.add('error');    errJ.classList.add('show'); valid = false; }
+  if (!projectName) { selProject.classList.add('error'); errP.classList.add('show'); valid = false; }
+  if (!valid) return;
+
+  const scores = {};
+  criteria.forEach(id => { scores[id] = parseFloat(document.getElementById(id).value); });
+  const sum = Object.values(scores).reduce((a,b) => a+b, 0);
+  const avg = (sum / criteria.length).toFixed(2);
+
+  const evaluation = {
+    juryName, projectName, thematic,
+    creneau  : selCreneau.value,
+    journee  : selDate.value,
+    scores, moyenne: avg,
+    comments : document.getElementById('comments').value,
+    date     : new Date().toLocaleString('fr-FR')
+  };
+
+  const btn = document.querySelector('.btn-submit');
+  btn.disabled = true;
+  btn.textContent = 'Envoi en cours…';
+
+  try {
+    const formData = new URLSearchParams();
+    formData.append('data', JSON.stringify(evaluation));
+    await fetch(APPS_SCRIPT_URL, { method:'POST', mode:'no-cors', body: formData });
+  } catch(err) { console.warn(err); }
+
+  btn.disabled = false;
+  btn.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> Soumettre l\'évaluation';
+
+  // résumé
+  let html = `
+    <div class="success-row"><span>Juré</span><span>${juryName}</span></div>
+    <div class="success-row"><span>Projet</span><span>${projectName}</span></div>
+    <div class="success-row"><span>Thématique</span><span>${thematic}</span></div>
+    <div class="success-row"><span>Créneau</span><span>${selCreneau.value} · ${selDate.value}</span></div>
+  `;
+  criteria.forEach((id, i) => {
+    html += `<div class="success-row"><span>${criteriaNames[i]}</span><span>${scores[id].toFixed(1)} / 5</span></div>`;
+  });
+  html += `<div class="success-avg-row"><span class="label">Moyenne</span><span class="value">${avg} / 5</span></div>`;
+  document.getElementById('successSummary').innerHTML = html;
+  document.getElementById('successOverlay').classList.add('show');
+});
+
+document.getElementById('juryName').addEventListener('input', function() {
+  this.classList.remove('error');
+  document.getElementById('errJury').classList.remove('show');
+});
+
+function resetForm() {
+  document.getElementById('evalForm').reset();
+  resetSelect(selCreneau, '— Créneau —');
+  resetSelect(selProject, '— Projet —');
+  hideProjectTag();
+  criteria.forEach((id, i) => {
+    document.getElementById(id).value = 0;
+    document.getElementById('s'+(i+1)).textContent = '0';
+  });
+  document.getElementById('totalAvg').innerHTML = '0.00 <span>/ 5</span>';
+  document.querySelectorAll('.score-dot').forEach(d => d.classList.remove('active'));
+  document.getElementById('successOverlay').classList.remove('show');
+}
+</script>
+
+</body>
+</html>

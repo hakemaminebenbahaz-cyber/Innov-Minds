@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EPSI — QR Code Évaluation</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      min-height: 100vh;
+      background: #F4F5F9;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 30px 16px;
+    }
+
+    .card {
+      background: white;
+      border-radius: 24px;
+      box-shadow: 0 8px 40px rgba(43,32,112,0.15);
+      width: 100%;
+      max-width: 420px;
+      overflow: hidden;
+      border: 1px solid #E2E4EF;
+    }
+
+    .card-header {
+      background: #2B2070;
+      padding: 28px 32px 22px;
+      text-align: center;
+    }
+
+    .epsi-logo {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .epsi-logo-text {
+      font-size: 2rem;
+      font-weight: 900;
+      color: white;
+      letter-spacing: -1px;
+    }
+
+    .color-bar {
+      width: 100%;
+      height: 3px;
+      background: linear-gradient(90deg, #E83050 0%, #F47B20 20%, #F5C830 40%, #5DB040 60%, #00B4CC 80%, #9B5FC0 100%);
+    }
+
+    .card-header h1 {
+      color: white;
+      font-size: 1.1rem;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+    }
+
+    .card-header p {
+      color: rgba(255,255,255,0.65);
+      font-size: 0.82rem;
+      margin-top: 4px;
+    }
+
+    .card-body {
+      padding: 32px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .qr-wrapper {
+      background: white;
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 2px 16px rgba(43,32,112,0.12);
+      border: 2px solid #E2E4EF;
+    }
+
+    #qrcode canvas,
+    #qrcode img {
+      display: block;
+      border-radius: 4px;
+    }
+
+    .scan-label {
+      text-align: center;
+    }
+
+    .scan-label .title {
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: #2B2070;
+    }
+
+    .scan-label .sub {
+      font-size: 0.82rem;
+      color: #9090B0;
+      margin-top: 4px;
+    }
+
+    .url-pill {
+      background: rgba(43,32,112,0.06);
+      border: 1.5px solid rgba(43,32,112,0.15);
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 0.78rem;
+      color: #2B2070;
+      font-weight: 700;
+      word-break: break-all;
+      text-align: center;
+      width: 100%;
+    }
+
+    .btn-print {
+      width: 100%;
+      padding: 14px;
+      background: #F47B20;
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      font-family: 'Nunito', sans-serif;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 4px 16px rgba(244,123,32,0.3);
+      transition: background 0.2s;
+    }
+
+    .btn-print:hover { background: #e0690f; }
+
+    .footer-note {
+      font-size: 0.75rem;
+      color: #9090B0;
+      text-align: center;
+    }
+
+    /* ── PRINT ── */
+    @media print {
+      body {
+        background: white;
+        padding: 0;
+        justify-content: flex-start;
+      }
+      .card {
+        box-shadow: none;
+        border: none;
+        max-width: 100%;
+      }
+      .btn-print { display: none; }
+      .footer-note { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <div class="card-header">
+    <div class="epsi-logo">
+      <svg width="38" height="38" viewBox="0 0 44 44" fill="none">
+        <rect width="44" height="44" rx="8" fill="white" fill-opacity="0.15"/>
+        <rect x="14" y="8"  width="8" height="8" rx="1" fill="#F47B20"/>
+        <rect x="8"  y="16" width="8" height="8" rx="1" fill="#F47B20"/>
+        <rect x="14" y="16" width="8" height="8" rx="1" fill="#F47B20"/>
+        <rect x="22" y="8"  width="8" height="8" rx="1" fill="#E83050"/>
+        <rect x="28" y="8"  width="8" height="8" rx="1" fill="#E83050"/>
+        <rect x="28" y="16" width="8" height="8" rx="1" fill="#E83050"/>
+        <rect x="20" y="24" width="8" height="8" rx="1" fill="#F5C830"/>
+        <rect x="28" y="24" width="8" height="8" rx="1" fill="#F5C830"/>
+        <rect x="8"  y="24" width="8" height="8" rx="1" fill="#5DB040"/>
+        <rect x="8"  y="32" width="8" height="8" rx="1" fill="#5DB040"/>
+        <rect x="20" y="32" width="8" height="8" rx="1" fill="#00B4CC"/>
+        <rect x="28" y="32" width="8" height="8" rx="1" fill="#00B4CC"/>
+        <rect x="14" y="32" width="8" height="8" rx="1" fill="#9B5FC0"/>
+      </svg>
+      <span class="epsi-logo-text">epsi</span>
+    </div>
+    <h1>Grille d'Évaluation</h1>
+    <p>Innov'Minds 2025-2026</p>
+  </div>
+
+  <div class="color-bar"></div>
+
+  <div class="card-body">
+
+    <div class="scan-label">
+      <div class="title">Scannez pour évaluer</div>
+      <div class="sub">Pointez votre téléphone vers le QR code</div>
+    </div>
+
+    <div class="qr-wrapper">
+      <div id="qrcode"></div>
+    </div>
+
+    <div class="url-pill">
+      papaya-travesseiro-6c2cd6.netlify.app
+    </div>
+
+    <button class="btn-print" onclick="window.print()">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+        <rect x="6" y="14" width="12" height="8"/>
+      </svg>
+      Imprimer le QR code
+    </button>
+
+    <div class="footer-note">EPSI Paris — Journées de l'Innovation 2025-2026</div>
+  </div>
+</div>
+
+<script>
+  new QRCode(document.getElementById('qrcode'), {
+    text    : 'https://papaya-travesseiro-6c2cd6.netlify.app/',
+    width   : 220,
+    height  : 220,
+    colorDark  : '#2B2070',
+    colorLight : '#ffffff',
+    correctLevel: QRCode.CorrectLevel.H
+  });
+</script>
+
+</body>
+</html>
